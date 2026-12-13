@@ -12,7 +12,7 @@
 
 ## 📱 APK для Android
 
-**Скачать APK v1.3 (короткая ссылка):** https://is.gd/rIPDj5
+**Скачать APK v1.4 (короткая ссылка):** https://is.gd/rIPDj5
 
 Прямая ссылка:  
 https://github.com/fronik3/luck-architect/raw/main/docs/LuckArchitect.apk
@@ -41,7 +41,7 @@ https://github.com/fronik3/luck-architect/raw/main/docs/LuckArchitect.apk
 
 Обновления игры и APK публикуются в этом репозитории (папка `docs`). Ссылка на игру остаётся прежней.
 
-- Версия: **1.3**
+- Версия: **1.4**
 - Дата: 13.12.2026
 - Changelog: [update.json](https://github.com/fronik3/luck-architect/raw/main/docs/update.json)
 

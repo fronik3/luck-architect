@@ -195,6 +195,12 @@ let wheelAngle = 0;
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+function setText(el, value) {
+  if (!el) return;
+  const text = String(value);
+  if (el.textContent !== text) el.textContent = text;
+}
+
 const SUFFIX = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd'];
 
 function fmt(n) {
@@ -252,6 +258,7 @@ function pickWeighted(items, weightOf) {
 
 /* ---------------- АУДИО ---------------- */
 let AC = null;
+let lastClickSfx = 0;
 function audioCtx() {
   if (!AC) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -281,6 +288,11 @@ function tone(freq, delay, dur, type, vol) {
 
 function sfx(kind) {
   if (!S.sound) return;
+  if (kind === 'click') {
+    const now = Date.now();
+    if (now - lastClickSfx < 90) return;
+    lastClickSfx = now;
+  }
   try {
     if (kind === 'click') { tone(520 + Math.random() * 80, 0, 0.07, 'triangle', 0.028); }
     else if (kind === 'crit') { tone(700, 0, 0.12, 'sawtooth', 0.04); tone(1050, 0.06, 0.16, 'triangle', 0.035); }
@@ -537,14 +549,14 @@ function doClick(id) {
   cardFlash(id, outcome.rarity);
   if (btn) {
     floatNumber(btn, (isCrit ? 'КРИТ! ' : '') + label + ' +' + fmt(gain), isCrit, outcome.rarity);
-    const sparkCount = outcome.rarity === 'legend' ? 22 : outcome.rarity === 'epic' ? 16 : outcome.rarity === 'rare' ? 10 : outcome.rarity === 'bad' ? 3 : 4;
-    sparks(btn, sparkCount);
+    if (isCrit || outcome.rarity !== 'common') {
+      let sparkCount = outcome.rarity === 'legend' ? 18 : outcome.rarity === 'epic' ? 12 : outcome.rarity === 'rare' ? 7 : outcome.rarity === 'bad' ? 2 : 6;
+      if (window.innerWidth < 760) sparkCount = Math.max(2, Math.round(sparkCount * 0.6));
+      sparks(btn, sparkCount);
+    }
   }
-  checkUnlocks();
-  checkAchievements();
-  updateHud();
-  updateMachines();
-  updatePrestige();
+  renderCardResult(id);
+  updateLuckHud();
 }
 
 function buyLevel(id) {
@@ -555,7 +567,7 @@ function buyLevel(id) {
   S.stats.levels++;
   sfx('buy');
   checkAchievements();
-  updateAll();
+  updateCurrent();
 }
 
 function buyAuto(id) {
@@ -566,7 +578,7 @@ function buyAuto(id) {
   S.stats.autos++;
   sfx('buy');
   checkAchievements();
-  updateAll();
+  updateCurrent();
 }
 
 function buyUpgrade(id) {
@@ -579,7 +591,7 @@ function buyUpgrade(id) {
   S.luck -= cost;
   S.upgrades[id] = lvl + 1;
   sfx('buy');
-  updateAll();
+  updateCurrent();
 }
 
 function buyLaw(id) {
@@ -592,7 +604,7 @@ function buyLaw(id) {
   S.shards -= cost;
   S.laws[id] = lvl + 1;
   sfx('buy');
-  updateAll();
+  updateCurrent();
 }
 
 function feedCat() {
@@ -606,7 +618,7 @@ function feedCat() {
   const bonus = Math.round(catBonus() * 1000) / 10;
   toast('🐟', 'Барон доволен!', 'Уровень ' + S.cat.level + ' · бонус +' + bonus + '%', 'violet');
   sparks($('#feedBtn'), 8);
-  updateAll();
+  updateCurrent();
 }
 
 function activatePurr() {
@@ -618,7 +630,7 @@ function activatePurr() {
   toast('😽', 'Мурчание!', '×2.5 к доходу на 30 секунд', 'violet');
   sparks($('#purrBtn'), 14);
   checkAchievements();
-  updateAll();
+  updateCurrent();
 }
 
 /* ---------------- ОТКРЫТИЕ МЕХАНИЗМОВ / БАРОНА ---------------- */
@@ -815,7 +827,7 @@ function collectAnomaly() {
   }
   anomalyState.next = Date.now() + rnd(100000, 170000);
   checkAchievements();
-  updateAll();
+  updateCurrent();
 }
 
 /* ---------------- ВИЗУАЛЬНЫЕ ЭФФЕКТЫ ---------------- */
@@ -831,6 +843,9 @@ function animateMachine(id) {
 
 function floatNumber(el, text, crit, rarity) {
   if (!el) return;
+  const fx = $('#fx');
+  if (!fx) return;
+  while (fx.childElementCount > 22) fx.removeChild(fx.firstChild);
   const r = el.getBoundingClientRect();
   const span = document.createElement('span');
   span.className = 'float-num' + (crit ? ' crit' : '') +
@@ -838,12 +853,14 @@ function floatNumber(el, text, crit, rarity) {
   span.textContent = text;
   span.style.left = (r.left + r.width * (0.3 + Math.random() * 0.4)) + 'px';
   span.style.top = (r.top + r.height * 0.55) + 'px';
-  $('#fx').appendChild(span);
+  fx.appendChild(span);
   setTimeout(() => span.remove(), 1000);
 }
 
 function sparks(el, count) {
   if (!el) return;
+  const fx = $('#fx');
+  if (!fx || fx.childElementCount > 34) return;
   const r = el.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
@@ -859,7 +876,7 @@ function sparks(el, count) {
     sp.style.background = Math.random() < 0.3
       ? 'radial-gradient(circle,#fff,#a78bfa 50%,transparent 72%)'
       : 'radial-gradient(circle,#fff,#f6cf6b 48%,transparent 70%)';
-    $('#fx').appendChild(sp);
+    fx.appendChild(sp);
     setTimeout(() => sp.remove(), 750);
   }
 }
@@ -1081,22 +1098,34 @@ function updateAll() {
   updateRoom();
 }
 
+let lastBadgeHtml = '';
 function updateHud() {
-  $('#luckVal').textContent = fmt(S.luck);
-  $('#luckVal').title = fmtFull(S.luck) + ' удачи';
-  $('#lpsVal').innerHTML = '+' + fmt(totalLps()) + ' / сек' +
-    (S.stats.clicks > 0 ? ' · клик ' + fmt(machinePayout('coin') * clickMult() * avgOutcomeMult('coin')) : '');
-  $('#shardVal').textContent = fmt(S.shards);
-  $('#shardVal2').textContent = fmt(S.shards);
+  const luckEl = $('#luckVal');
+  const luckText = fmt(S.luck);
+  if (luckEl && luckEl.textContent !== luckText) {
+    luckEl.textContent = luckText;
+    luckEl.title = fmtFull(S.luck) + ' удачи';
+  }
+  const clickAvg = machinePayout('coin') * clickMult() * avgOutcomeMult('coin');
+  const lpsText = '+' + fmt(totalLps()) + ' / сек' +
+    (S.stats.clicks > 0 ? ' · клик ' + fmt(clickAvg) : '');
+  setText($('#lpsVal'), lpsText);
+  setText($('#shardVal'), fmt(S.shards));
+  setText($('#shardVal2'), fmt(S.shards));
 
   const now = Date.now();
   const badges = [];
   if (purrActive()) badges.push('<span class="badge violet">😽 ×2.5 · ' + Math.ceil((S.cat.purrUntil - now) / 1000) + 'с</span>');
   if (anomalyBoostActive()) badges.push('<span class="badge">⚡ ×5 · ' + Math.ceil((S.anomalyBoostUntil - now) / 1000) + 'с</span>');
   if (S.cat.unlocked && S.cat.purr >= 100 && !purrActive()) badges.push('<span class="badge violet">😽 Мурчание готово</span>');
-  $('#boostBadges').innerHTML = badges.join('');
+  const badgeHtml = badges.join('');
+  if (badgeHtml !== lastBadgeHtml) {
+    lastBadgeHtml = badgeHtml;
+    const el = $('#boostBadges');
+    if (el) el.innerHTML = badgeHtml;
+  }
 
-  $('#eraName').textContent = eraName();
+  setText($('#eraName'), eraName());
   updateHero();
   updateSoundBtn();
 }
@@ -1108,6 +1137,16 @@ function eraName() {
   if (S.unlocked.deck) return 'плетущий шансы';
   if (S.unlocked.dice) return 'инженер монет';
   return 'подмастерье';
+}
+
+function updateLuckHud() {
+  const el = $('#luckVal');
+  if (!el) return;
+  const text = fmt(S.luck);
+  if (el.textContent !== text) {
+    el.textContent = text;
+    el.title = fmtFull(S.luck) + ' удачи';
+  }
 }
 
 function updateHero() {
@@ -1123,63 +1162,75 @@ function updateHero() {
     title = 'Эра кубиков';
     desc = 'Кости уже не те, что были. Теперь они знают своё место.';
   }
-  $('#heroTitle').textContent = title;
-  $('#heroDesc').textContent = desc;
+  setText($('#heroTitle'), title);
+  setText($('#heroDesc'), desc);
+}
+
+function renderCardResult(id) {
+  const card = document.querySelector('.machine[data-id="' + id + '"]');
+  if (!card) return;
+  const el = card.querySelector('[data-result]');
+  if (!el) return;
+  const lr = lastResults[id];
+  const text = lr ? (lr.crit ? 'КРИТ · ' : '') + lr.label + ' · +' + fmt(lr.gain) : 'испытать шанс';
+  const cls = lr ? 'mc-result res-' + lr.rarity : 'mc-result';
+  if (el.textContent !== text) el.textContent = text;
+  if (el.className !== cls) el.className = cls;
 }
 
 function updateMachines() {
-  $('#autoSummary').textContent = 'автоматика: ' + fmt(totalLps()) + ' / сек';
+  setText($('#autoSummary'), 'автоматика: ' + fmt(totalLps()) + ' / сек');
   for (const id in MACHINES) {
     const card = document.querySelector('.machine[data-id="' + id + '"]');
     if (!card) continue;
     const cfg = MACHINES[id];
     const m = S.machines[id];
     const unlocked = S.unlocked[id];
-    card.classList.toggle('locked', !unlocked);
+    if (card.classList.contains('locked') === unlocked) card.classList.toggle('locked', !unlocked);
 
     const pay = machinePayout(id);
     const avgMult = avgOutcomeMult(id);
     const clickGain = pay * clickMult() * avgMult;
-    card.querySelector('[data-lvl]').textContent = m.level;
-    card.querySelector('[data-pay]').textContent = fmt(clickGain);
-    card.querySelector('[data-rate]').textContent = fmt(machineLps(id)) + '/с';
-    card.querySelector('[data-autocount]').textContent = m.auto + ' шт.';
-    card.querySelector('[data-gain]').textContent = '+' + fmt(clickGain);
-    card.querySelector('.machine-click').title =
-      'Крит: ' + Math.round(critChance() * 100) + '% · ×' + (Math.round(critMult() * 10) / 10);
+    setText(card.querySelector('[data-lvl]'), String(m.level));
+    setText(card.querySelector('[data-pay]'), fmt(clickGain));
+    setText(card.querySelector('[data-rate]'), fmt(machineLps(id)) + '/с');
+    setText(card.querySelector('[data-autocount]'), m.auto + ' шт.');
+    setText(card.querySelector('[data-gain]'), '+' + fmt(clickGain));
 
-    const resEl = card.querySelector('[data-result]');
-    if (resEl) {
-      const lr = lastResults[id];
-      if (lr) {
-        resEl.textContent = (lr.crit ? 'КРИТ · ' : '') + lr.label + ' · +' + fmt(lr.gain);
-        resEl.className = 'mc-result res-' + lr.rarity;
-      } else {
-        resEl.textContent = 'испытать шанс';
-        resEl.className = 'mc-result';
-      }
-    }
+    const clickBtn = card.querySelector('.machine-click');
+    const critTitle = 'Крит: ' + Math.round(critChance() * 100) + '% · ×' + (Math.round(critMult() * 10) / 10);
+    if (clickBtn.title !== critTitle) clickBtn.title = critTitle;
+
+    renderCardResult(id);
 
     const lc = levelCost(id);
     const ac = autoCost(id);
     const levelBtn = card.querySelector('[data-levelcost]');
     const autoBtn = card.querySelector('[data-autocost]');
-    levelBtn.textContent = fmt(lc);
-    autoBtn.textContent = fmt(ac);
+    setText(levelBtn, fmt(lc));
+    setText(autoBtn, fmt(ac));
     const levelBuy = levelBtn.closest('.buy');
     const autoBuy = autoBtn.closest('.buy');
-    levelBuy.disabled = !unlocked || S.luck < lc;
-    autoBuy.disabled = !unlocked || S.luck < ac;
-    levelBuy.classList.toggle('can-buy', unlocked && S.luck >= lc);
-    autoBuy.classList.toggle('can-buy', unlocked && S.luck >= ac);
+    const canLevel = unlocked && S.luck >= lc;
+    const canAuto = unlocked && S.luck >= ac;
+    if (levelBuy.disabled === canLevel) levelBuy.disabled = !canLevel;
+    if (autoBuy.disabled === canAuto) autoBuy.disabled = !canAuto;
+    levelBuy.classList.toggle('can-buy', canLevel);
+    autoBuy.classList.toggle('can-buy', canAuto);
     const inc = cfg.base * 0.5 * incomeMult() * (1 + relicStat(id) / 100) * avgMult * clickMult();
-    levelBuy.title = 'Уровень ' + (m.level + 1) + ' · +' + fmt(inc) + ' к средней выплате';
+    const incTitle = 'Уровень ' + (m.level + 1) + ' · +' + fmt(inc) + ' к средней выплате';
+    if (levelBuy.title !== incTitle) levelBuy.title = incTitle;
 
     if (!unlocked) {
       const need = cfg.unlock;
       const pct = clamp((S.luck / need) * 100, 0, 100);
-      card.querySelector('[data-locktext]').textContent = 'Нужно ' + fmt(need) + ' удачи';
-      card.querySelector('[data-lockfill]').style.width = pct + '%';
+      const lockEl = card.querySelector('[data-locktext]');
+      setText(lockEl, 'Нужно ' + fmt(need) + ' удачи');
+      const fill = card.querySelector('[data-lockfill]');
+      if (fill) {
+        const w = pct + '%';
+        if (fill.style.width !== w) fill.style.width = w;
+      }
     }
   }
 }
@@ -1326,13 +1377,29 @@ function updateStats() {
 
 function updateSoundBtn() {
   const icon = S.sound ? '🔊' : '🔇';
-  $('#soundBtn').textContent = icon;
-  $('#soundBtn2').textContent = S.sound ? 'Вкл' : 'Выкл';
-  $('#soundBtn2').classList.toggle('gold', S.sound);
+  setText($('#soundBtn'), icon);
+  setText($('#soundBtn2'), S.sound ? 'Вкл' : 'Выкл');
+  const b = $('#soundBtn2');
+  if (b) b.classList.toggle('gold', S.sound);
 }
 
 /* ---------------- ИГРОВОЙ ЦИКЛ ---------------- */
 let lastTick = Date.now();
+let lastChecks = 0;
+
+function updateCurrent() {
+  updateHud();
+  if (roomId) {
+    updateRoom();
+    return;
+  }
+  const tab = S.tab;
+  if (tab === 'machines') updateMachines();
+  else if (tab === 'upgrades') updateUpgrades();
+  else if (tab === 'cat') updateCat();
+  else if (tab === 'laws') { updatePrestige(); updateLaws(); }
+  else if (tab === 'more') updateStats();
+}
 
 function tick() {
   const now = Date.now();
@@ -1360,8 +1427,11 @@ function tick() {
     }
   }
 
-  checkUnlocks();
-  checkAchievements();
+  if (now - lastChecks > 500) {
+    lastChecks = now;
+    checkUnlocks();
+    checkAchievements();
+  }
 
   if (anomalyState.next === 0) resetAnomalyTimer();
   if (anomalyState.active) {
@@ -1369,20 +1439,13 @@ function tick() {
       anomalyState.active = false;
       $('#anomalyBtn').classList.add('hidden');
     } else {
-      $('#anomalyTimer').textContent = Math.ceil((anomalyState.expires - now) / 1000);
+      setText($('#anomalyTimer'), String(Math.ceil((anomalyState.expires - now) / 1000)));
     }
   } else if (now >= anomalyState.next) {
     spawnAnomaly();
   }
 
-  updateHud();
-  updateMachines();
-  updateUpgrades();
-  updateCat();
-  updatePrestige();
-  updateLaws();
-  updateStats();
-  updateRoom();
+  updateCurrent();
 }
 
 /* ---------------- СОХРАНЕНИЕ ---------------- */
@@ -1436,7 +1499,12 @@ function switchTab(tab) {
   $$('.tab').forEach(el => el.classList.toggle('active', el.id === 'tab-' + tab));
   $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (tab === 'more') updateStats();
+  if (tab === 'machines') updateMachines();
+  else if (tab === 'upgrades') updateUpgrades();
+  else if (tab === 'cat') updateCat();
+  else if (tab === 'laws') { updatePrestige(); updateLaws(); }
+  else if (tab === 'more') { lastStatsUpdate = 0; updateStats(); updateAch(); }
+  updateHud();
 }
 
 function bindEvents() {
@@ -1600,71 +1668,35 @@ function showReset() {
 /* ---------------- ЗВЁЗДНЫЙ ФОН ---------------- */
 function initStars() {
   const canvas = $('#stars');
+  if (!canvas) return;
   const ctx = canvas.getContext('2d');
   let w = 0, h = 0, dpr = 1;
-  let stars = [];
-  let shooting = null;
-  let lastShot = 0;
 
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function draw() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     w = window.innerWidth;
     h = window.innerHeight;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(150, Math.floor(w * h / 14000));
-    stars = [];
-    for (let i = 0; i < count; i++) {
-      stars.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 1.3 + 0.25,
-        a: Math.random() * 0.55 + 0.15,
-        ph: Math.random() * Math.PI * 2,
-        vy: Math.random() * 0.045 + 0.008,
-        gold: Math.random() < 0.3
-      });
-    }
-  }
-
-  function frame(t) {
     ctx.clearRect(0, 0, w, h);
-    for (const st of stars) {
-      st.y += st.vy;
-      if (st.y > h + 2) { st.y = -2; st.x = Math.random() * w; }
-      const alpha = st.a * (0.55 + 0.45 * Math.sin(t * 0.0012 + st.ph));
+    const count = Math.min(80, Math.floor(w * h / 22000));
+    for (let i = 0; i < count; i++) {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      const r = Math.random() * 1.3 + 0.25;
+      const a = Math.random() * 0.5 + 0.12;
       ctx.beginPath();
-      ctx.fillStyle = st.gold ? 'rgba(246,207,107,' + alpha + ')' : 'rgba(220,225,255,' + alpha + ')';
-      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fillStyle = Math.random() < 0.3
+        ? 'rgba(246,207,107,' + a + ')'
+        : 'rgba(220,225,255,' + a + ')';
+      ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (!shooting && t - lastShot > 6500 + Math.random() * 5000) {
-      shooting = { x: Math.random() * w * 0.7, y: Math.random() * h * 0.35, vx: 5 + Math.random() * 3, vy: 2 + Math.random() * 1.4, life: 0, len: 70 + Math.random() * 50 };
-      lastShot = t;
-    }
-    if (shooting) {
-      shooting.x += shooting.vx;
-      shooting.y += shooting.vy;
-      shooting.life++;
-      const alpha = Math.max(0, 1 - shooting.life / 48);
-      const grad = ctx.createLinearGradient(shooting.x, shooting.y, shooting.x - shooting.vx * 14, shooting.y - shooting.vy * 14);
-      grad.addColorStop(0, 'rgba(255,255,255,' + alpha + ')');
-      grad.addColorStop(1, 'rgba(246,207,107,0)');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(shooting.x, shooting.y);
-      ctx.lineTo(shooting.x - shooting.vx * 14, shooting.y - shooting.vy * 14);
-      ctx.stroke();
-      if (shooting.life > 48 || shooting.x > w + 100 || shooting.y > h + 100) shooting = null;
-    }
-    requestAnimationFrame(frame);
   }
 
-  resize();
-  window.addEventListener('resize', resize);
-  requestAnimationFrame(frame);
+  draw();
+  window.addEventListener('resize', draw);
 }
 
 /* ---------------- СТАРТ ---------------- */
@@ -1722,7 +1754,7 @@ function init() {
 
   lastTick = Date.now();
   S.lastSeen = Date.now();
-  setInterval(tick, 200);
+  setInterval(tick, 250);
   setInterval(save, 5000);
   initStars();
   save();
