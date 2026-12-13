@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08070f">
+<meta name="description" content="Архитектор Удачи — идл-игра про инженерию вероятностей. Монеты, кубики, карты, колесо и кот Барон.">
+<title>Архитектор Удачи</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div id="app">
+  <header id="topbar">
+    <div class="hrow">
+      <div class="brand">
+        <div class="brand-mark">🎩</div>
+        <div class="brand-text">
+          <div class="brand-name">Архитектор Удачи</div>
+          <div class="brand-sub" id="eraName">подмастерье</div>
+        </div>
+      </div>
+      <div class="hright">
+        <div class="pill shard" title="Осколки вероятности — валюта перезапусков">
+          <span class="pill-ico">💎</span><b id="shardVal">0</b>
+        </div>
+        <button class="icon-btn" id="soundBtn" title="Звук" aria-label="Звук">🔊</button>
+      </div>
+    </div>
+    <div class="hrow luckrow">
+      <div class="luck-box">
+        <div class="luck-val" id="luckVal">0</div>
+        <div class="lps" id="lpsVal">+0 / сек</div>
+      </div>
+      <div class="boost-badges" id="boostBadges"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= МАШИНЫ ================= -->
+    <section class="tab" id="tab-machines">
+      <div class="card hero">
+        <div class="hero-txt">
+          <div class="eyebrow">МАСТЕРСКАЯ ВЕРОЯТНОСТЕЙ</div>
+          <h1 id="heroTitle">Эра монет</h1>
+          <p id="heroDesc">Каждый клик — кирпич в стене удачи. Пока что.</p>
+        </div>
+        <button id="anomalyBtn" class="anomaly hidden" aria-label="Аномалия">
+          <span class="anomaly-rings"></span>
+          <span class="anomaly-orb">✨</span>
+          <span class="anomaly-label">Аномалия</span>
+          <span class="anomaly-timer" id="anomalyTimer">18</span>
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h2>Механизмы</h2>
+        <span class="muted" id="autoSummary">автоматика: 0 / сек</span>
+      </div>
+      <div id="machineGrid" class="machine-grid"></div>
+      <p class="hint">Покупайте автоматику — механизмы работают, даже когда вы отдыхаете. Барон тоже не дремлет.</p>
+    </section>
+
+    <!-- ================= УЛУЧШЕНИЯ ================= -->
+    <section class="tab" id="tab-upgrades">
+      <div class="card intro-card">
+        <div class="eyebrow">ИНЖЕНЕРИЯ ШАНСА</div>
+        <h1>Улучшения</h1>
+        <p class="muted">Подкрутите вероятности в свою пользу. Каждое улучшение покупается навсегда до перезапуска.</p>
+        <p class="crit-line" id="critInfo">Шанс крита: 5% · множитель ×5</p>
+      </div>
+      <div id="upgradeList" class="list"></div>
+      <div class="card note-card">
+        <b>💡 Как это работает</b>
+        <p>«Точность» умножает весь доход, «Кулак судьбы» — только силу клика, «Смазка» ускоряет автоматику. Крит даёт ×5 и больше — его шанс виден в карточке клика.</p>
+        <p>«Смещение вероятностей» повышает шанс редких исходов. Таблица шансов — по кнопке «шансы и выплаты» на каждом механизме.</p>
+      </div>
+    </section>
+
+    <!-- ================= БАРОН ================= -->
+    <section class="tab" id="tab-cat">
+      <div class="card baron-card" id="baronCard">
+        <div class="baron-lock" id="baronLock">
+          <div class="lock-cat">😴</div>
+          <h2>Барон спит</h2>
+          <p class="muted">Хранитель удачи проснётся, когда вы накопите <b>2 000 удачи</b>.</p>
+          <div class="bar"><div id="baronUnlockFill"></div></div>
+          <div class="muted small" id="baronUnlockText">0 / 2K</div>
+        </div>
+
+        <div class="baron-main" id="baronMain">
+          <div class="cat-avatar">
+            <div class="cat-glow"></div>
+            <div class="cat-emoji">🐈‍⬛</div>
+            <div class="cat-crown">👑</div>
+            <div class="cat-spark s1">✦</div>
+            <div class="cat-spark s2">✦</div>
+          </div>
+          <div class="baron-info">
+            <div class="eyebrow">ХРАНИТЕЛЬ УДАЧИ</div>
+            <h1>Барон</h1>
+            <p class="muted" id="baronFlavor">Мурчит. Значит, всё идёт по плану.</p>
+            <div class="baron-stats">
+              <div class="stat"><span>Уровень</span><b id="catLevel">1</b></div>
+              <div class="stat"><span>Бонус к доходу</span><b id="catBonus">+6%</b></div>
+              <div class="stat"><span>Реликвии</span><b id="relicCount">0 / 12</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="purr-block">
+          <div class="bar-head"><span>😽 Мурчание</span><span id="purrText">0%</span></div>
+          <div class="bar big"><div class="bar-fill purr" id="purrFill"></div></div>
+          <button id="purrBtn" class="btn gold wide" disabled>Мурчание ×2.5 · 30 сек</button>
+          <div class="baron-actions">
+            <button id="feedBtn" class="btn ghost wide">Покормить · <span id="feedCost">5K</span></button>
+          </div>
+          <p class="muted small">Мурчание копится от кликов и работы автоматики. Покормить Барона — значит навсегда усилить его бонус.</p>
+        </div>
+
+        <div class="hunt">
+          <div class="bar-head"><span>🔍 Поиск реликвии</span><span id="huntText">3:00</span></div>
+          <div class="bar"><div class="bar-fill hunt" id="huntFill"></div></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Коллекция реликвий</h2>
+        <span class="muted" id="relicBonus">+0% к доходу</span>
+      </div>
+      <div id="relicGrid" class="relic-grid"></div>
+      <p class="hint">Реликвии остаются с вами навсегда, даже после схлопывания реальности. Повторные находки превращаются в осколки.</p>
+    </section>
+
+    <!-- ================= ЗАКОНЫ ================= -->
+    <section class="tab" id="tab-laws">
+      <div class="card prestige-card">
+        <div class="eyebrow">ПЕРЕЗАПУСК РЕАЛЬНОСТИ</div>
+        <h1>Законы удачи</h1>
+        <p class="muted">Когда реальность трещит по швам — схлопните её. Вы получите <b>осколки вероятности</b> и сможете вписать в мир вечные законы.</p>
+        <div class="prestige-stats">
+          <div class="stat"><span>Осколков сейчас</span><b id="shardVal2">0</b></div>
+          <div class="stat"><span>Удача за забег</span><b id="runLuckVal">0</b></div>
+          <div class="stat"><span>Награда</span><b id="prestigeGain">+0</b></div>
+        </div>
+        <button id="prestigeBtn" class="btn danger wide" disabled>Схлопнуть реальность</button>
+        <p class="muted small" id="prestigeHint">Нужно накопить 1M удачи за забег.</p>
+      </div>
+
+      <div class="section-head">
+        <h2>Вечные законы</h2>
+        <span class="muted">покупаются за 💎</span>
+      </div>
+      <div id="lawList" class="list"></div>
+    </section>
+
+    <!-- ================= ЕЩЁ ================= -->
+    <section class="tab" id="tab-more">
+      <div class="card">
+        <div class="eyebrow">СТАТИСТИКА</div>
+        <h1>Досье архитектора</h1>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+
+      <div class="section-head"><h2>Достижения</h2><span class="muted" id="achCount">0 / 22</span></div>
+      <div id="achGrid" class="ach-grid"></div>
+
+      <div class="section-head"><h2>Настройки</h2></div>
+      <div class="list">
+        <div class="row-card">
+          <div class="row-ico">🔊</div>
+          <div class="row-main"><b>Звук</b><small>Клики, криты и покупки</small></div>
+          <button id="soundBtn2" class="btn ghost small-btn">Вкл</button>
+        </div>
+        <div class="row-card">
+          <div class="row-ico">💾</div>
+          <div class="row-main"><b>Резервная копия</b><small>Сохранить или перенести прогресс</small></div>
+          <button id="exportBtn" class="btn ghost small-btn">Экспорт</button>
+        </div>
+        <div class="row-card">
+          <div class="row-ico">📥</div>
+          <div class="row-main"><b>Импорт</b><small>Вставить код сохранения</small></div>
+          <button id="importBtn" class="btn ghost small-btn">Импорт</button>
+        </div>
+        <div class="row-card">
+          <div class="row-ico">☠️</div>
+          <div class="row-main"><b>Сброс</b><small>Удалить весь прогресс безвозвратно</small></div>
+          <button id="resetBtn" class="btn danger small-btn">Сброс</button>
+        </div>
+      </div>
+
+      <div class="card about-card">
+        <div class="eyebrow">ОБ ИГРЕ</div>
+        <p><b>Архитектор Удачи</b> — идл-игра про инженерию вероятностей. Вдохновлена жанром, но со своим характером.</p>
+        <p class="muted">Фишка от автора: <b>кот Барон</b> — хранитель удачи. Он мурчит, ищет реликвии и остаётся с вами навсегда. Реликвии дают постоянные бонусы, а повторные находки превращаются в осколки.</p>
+        <p class="muted small">Версия 1.1 · работает офлайн · прогресс хранится на устройстве</p>
+        <p class="muted small" style="margin-top:6px;color:#ffe6a1">Сделано с любовью для моего пупсика 💛</p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="tabs" aria-label="Разделы">
+    <button data-tab="machines" class="active"><span>🎰</span>Машины</button>
+    <button data-tab="upgrades"><span>🧬</span>Улучшения</button>
+    <button data-tab="cat"><span>🐈‍⬛</span>Барон</button>
+    <button data-tab="laws"><span>💎</span>Законы</button>
+    <button data-tab="more"><span>☰</span>Ещё</button>
+  </nav>
+</div>
+
+<div id="fx" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<!-- ================= ИГРОВОЙ ЗАЛ ================= -->
+<div id="roomRoot" class="hidden" aria-hidden="true">
+  <div class="room-bg" id="roomBg"></div>
+  <div class="room-decor" id="roomDecor"></div>
+
+  <div class="room-top">
+    <button class="icon-btn room-back" id="roomBack" aria-label="Назад в мастерскую">←</button>
+    <div class="room-title">
+      <div class="eyebrow" id="roomEyebrow">ИГРОВОЙ ЗАЛ</div>
+      <div class="room-name" id="roomName">Монета</div>
+    </div>
+    <div class="room-lps"><b id="roomLps">0</b><span>/сек</span></div>
+  </div>
+
+  <div class="room-scene" id="roomScene">
+    <div class="room-machine" id="roomMachine"></div>
+  </div>
+
+  <div class="room-panel">
+    <div class="room-result" id="roomResult">
+      <div class="rr-label" id="roomResultLabel">Готов испытать шанс</div>
+      <div class="rr-gain" id="roomResultGain">+0</div>
+    </div>
+    <button class="btn gold wide room-action" id="roomAction">Подбросить</button>
+    <div class="room-buys">
+      <button class="buy" id="roomLevel"><span>Уровень</span><span class="buy-cost" id="roomLevelCost">0</span></button>
+      <button class="buy" id="roomAuto"><span>Автоматика</span><span class="buy-cost" id="roomAutoCost">0</span></button>
+      <button class="buy" id="roomChances"><span>Шансы</span><span class="buy-cost">таблица</span></button>
+    </div>
+  </div>
+
+  <div class="room-flash" id="roomFlash"></div>
+  <div class="room-confetti" id="roomConfetti"></div>
+</div>
+
+<div id="collapse" class="hidden" aria-hidden="true">
+  <div class="collapse-inner">
+    <div class="collapse-ring"></div>
+    <div class="collapse-core"></div>
+    <div class="collapse-text">реальность схлопывается</div>
+  </div>
+</div>
+
+<noscript><div style="padding:24px;color:#fff;font-family:sans-serif">Для игры нужен JavaScript.</div></noscript>
+<script src="game.js"></script>
+</body>
+</html>
