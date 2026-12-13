@@ -12,7 +12,7 @@
 
 ## 📱 APK для Android
 
-**Скачать APK v1.2 (короткая ссылка):** https://is.gd/Qa0qSY
+**Скачать APK v1.2 (короткая ссылка):** https://is.gd/rIPDj5
 
 Прямая ссылка:  
 https://github.com/fronik3/luck-architect/raw/main/docs/LuckArchitect-v1.2.apk

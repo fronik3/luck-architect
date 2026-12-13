@@ -6,7 +6,7 @@
 
 **Android 5.0+:** [LuckArchitect-v1.2.apk](LuckArchitect-v1.2.apk)
 
-Короткая ссылка: https://is.gd/Qa0qSY
+Короткая ссылка: https://is.gd/rIPDj5
 
 1. Скачай APK на телефон.
 2. Разреши установку из неизвестных источников.

@@ -1,6 +1,6 @@
 {
   "versionCode": 3,
   "versionName": "1.2",
-  "apkUrl": "https://github.com/fronik3/luck-architect/raw/main/docs/LuckArchitect-v1.2.apk",
+  "apkUrl": "https://github.com/fronik3/luck-architect/raw/main/docs/LuckArchitect.apk",
   "changelog": "- APK стал совместимее: Android 5.0+\n- Упрощён запуск WebView и добавлен экран ошибки вместо вылета\n- Шансы исходов: орёл/решка/ребро, значения кубика, карты и сектора колеса\n- Отдельные игровые залы и анимации для каждого механизма\n- Редкие исходы: двойной орёл, дубль шестёрок, джокер и джекпот ×50\n- Улучшение «Смещение вероятностей»\n- Новые достижения за редкие исходы\n- Веб-версия и одиночный HTML-файл"
 }
