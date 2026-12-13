@@ -4,7 +4,7 @@
 
 ## Скачать APK
 
-**Android 5.0+:** [LuckArchitect-v1.2.apk](LuckArchitect-v1.2.apk)
+**Android 5.0+:** [LuckArchitect.apk](LuckArchitect.apk)
 
 Короткая ссылка: https://is.gd/rIPDj5
 
