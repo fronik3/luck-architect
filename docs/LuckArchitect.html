@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -210,12 +210,32 @@ strong,b{color:#fff8e6;font-weight:700}
   background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.16),rgba(255,255,255,.03) 70%);
   border:1px solid rgba(255,255,255,.13);
   box-shadow:inset 0 0 22px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.32);
-  transform-style:preserve-3d;
+  transform-style:preserve-3d;perspective:600px;position:relative;
 }
-.machine-icon.anim-coin{animation:coinFlip .55s cubic-bezier(.2,.8,.3,1)}
-.machine-icon.anim-dice{animation:diceShake .5s cubic-bezier(.2,.8,.3,1)}
-.machine-icon.anim-deck{animation:cardDeal .5s cubic-bezier(.2,.8,.3,1)}
-.machine-icon.anim-wheel{animation:wheelSpin .7s cubic-bezier(.2,.8,.3,1)}
+.machine-icon::before{
+  content:"";position:absolute;inset:-9px;border-radius:24px;z-index:0;
+  background:radial-gradient(circle,currentColor,transparent 70%);
+  opacity:.14;animation:iconAura 3.4s ease-in-out infinite;pointer-events:none;
+}
+@keyframes iconAura{0%,100%{opacity:.08;transform:scale(.92)}50%{opacity:.22;transform:scale(1.06)}}
+.icon-glyph{
+  display:block;line-height:1;transform-origin:center;will-change:transform;
+  position:relative;z-index:1;
+  animation:iconFloat 4.5s ease-in-out infinite;
+}
+.machine[data-id="coin"] .icon-glyph{animation:coinIdle 5.2s ease-in-out infinite}
+.machine[data-id="dice"] .icon-glyph{animation:diceIdle 4.4s ease-in-out infinite}
+.machine[data-id="deck"] .icon-glyph{animation:deckIdle 5.6s ease-in-out infinite}
+.machine[data-id="wheel"] .icon-glyph{animation:wheelIdle 7s ease-in-out infinite}
+.machine-icon.anim-coin .icon-glyph{animation:coinFlip .55s cubic-bezier(.2,.8,.3,1)}
+.machine-icon.anim-dice .icon-glyph{animation:diceShake .5s cubic-bezier(.2,.8,.3,1)}
+.machine-icon.anim-deck .icon-glyph{animation:cardDeal .5s cubic-bezier(.2,.8,.3,1)}
+.machine-icon.anim-wheel .icon-glyph{animation:wheelSpin .7s cubic-bezier(.2,.8,.3,1)}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes coinIdle{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(6deg) translateY(-3px)}}
+@keyframes diceIdle{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(8deg) translateY(-4px)}}
+@keyframes deckIdle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-2px)}}
+@keyframes wheelIdle{0%,100%{transform:rotate(0deg)}50%{transform:rotate(18deg)}}
 @keyframes coinFlip{0%{transform:rotateY(0) scale(1)}55%{transform:rotateY(540deg) scale(1.18)}100%{transform:rotateY(720deg) scale(1)}}
 @keyframes diceShake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-16deg) scale(1.14)}45%{transform:rotate(14deg) scale(1.1)}70%{transform:rotate(-8deg) scale(1.06)}}
 @keyframes cardDeal{0%{transform:translateX(0) rotate(0)}40%{transform:translateX(10px) rotate(10deg) scale(1.1)}100%{transform:none}}
@@ -225,16 +245,30 @@ strong,b{color:#fff8e6;font-weight:700}
 .machine-sub{font-size:11.5px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
 .machine-sub b{color:#ffe8a9}
 .chance-link{
-  margin-top:2px;padding:0;border:0;background:none;cursor:pointer;
-  color:var(--gold);font-family:var(--font);font-size:10px;font-weight:700;
-  letter-spacing:.02em;text-decoration:underline dotted;text-underline-offset:2px;opacity:.85;
+  margin:0;padding:3px 8px;border:1px solid rgba(246,207,107,.22);border-radius:99px;
+  background:rgba(246,207,107,.06);cursor:pointer;
+  color:#ffe6a1;font-family:var(--font);font-size:9.5px;font-weight:700;
+  letter-spacing:.02em;opacity:.9;transition:transform .12s,background .2s;
 }
-.chance-link:active{opacity:1}
-.machine-links{display:flex;align-items:center;gap:5px;margin-top:2px}
+.chance-link:active{transform:scale(.96);opacity:1}
+.machine-links{display:flex;align-items:center;gap:6px;margin-top:5px}
 .machine-links .chance-link{margin-top:0}
-.link-sep{font-size:9px;color:var(--muted);opacity:.7}
 .machine-icon[data-act="room"]{cursor:pointer}
 .machine-icon[data-act="room"]:active{transform:scale(.94)}
+.room-open{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 12px;border-radius:13px;cursor:pointer;
+  background:linear-gradient(135deg,rgba(246,207,107,.16),rgba(246,207,107,.04));
+  border:1px solid rgba(246,207,107,.32);color:#ffe6a1;
+  font-family:var(--font);font-size:12px;font-weight:800;letter-spacing:.03em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px rgba(0,0,0,.2);
+  transition:transform .12s,background .2s;
+  animation:roomBtnPulse 3s ease-in-out infinite;
+}
+.room-open .ro-ico{font-size:15px;filter:drop-shadow(0 0 6px rgba(246,207,107,.4))}
+.room-open .ro-arrow{margin-left:auto;font-size:14px;opacity:.75}
+.room-open:active{transform:scale(.985);background:linear-gradient(135deg,rgba(246,207,107,.24),rgba(246,207,107,.08))}
+@keyframes roomBtnPulse{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px rgba(0,0,0,.2)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 24px rgba(246,207,107,.28),0 6px 18px rgba(0,0,0,.2)}}
 .machine-auto{
   flex:0 0 auto;text-align:right;font-size:11px;color:var(--muted);
   font-variant-numeric:tabular-nums;line-height:1.3;
@@ -531,7 +565,7 @@ strong,b{color:#fff8e6;font-weight:700}
 
 /* ---------- тосты ---------- */
 #toasts{
-  position:fixed;z-index:90;left:50%;bottom:calc(var(--nav-h) + 34px + env(safe-area-inset-bottom));
+  position:fixed;z-index:90;left:50%;top:calc(120px + env(safe-area-inset-top));bottom:auto;
   transform:translateX(-50%);width:min(420px,calc(100% - 24px));
   display:flex;flex-direction:column;gap:7px;pointer-events:none;
 }
@@ -548,7 +582,7 @@ strong,b{color:#fff8e6;font-weight:700}
 .toast.danger{border-color:rgba(251,113,133,.45)}
 .toast.violet{border-color:rgba(167,139,250,.45)}
 .toast.out{animation:toastOut .25s ease forwards}
-@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateY(-8px) scale(.97)}}
 
 /* ---------- модальные окна ---------- */
@@ -664,10 +698,6 @@ strong,b{color:#fff8e6;font-weight:700}
    ИГРОВЫЕ ЗАЛЫ
    ============================================================ */
 body.room-open{overflow:hidden}
-body.room-open #toasts{
-  top:calc(64px + env(safe-area-inset-top));
-  bottom:auto;
-}
 #roomRoot{
   position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
   background:#06050c;overflow:hidden;animation:roomIn .35s cubic-bezier(.2,.9,.3,1) both;
@@ -1032,9 +1062,7 @@ body.room-open #toasts{
   .btn:hover{filter:brightness(1.05)}
   .relic.found:hover{transform:translateY(-3px)}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
-}
+
 
 </style>
 </head>
@@ -1089,7 +1117,7 @@ body.room-open #toasts{
         <span class="muted" id="autoSummary">автоматика: 0 / сек</span>
       </div>
       <div id="machineGrid" class="machine-grid"></div>
-      <p class="hint">Покупайте автоматику — механизмы работают, даже когда вы отдыхаете. Барон тоже не дремлет.</p>
+      <p class="hint">Покупайте автоматику — механизмы работают, даже когда вы отдыхаете. А большие анимации, броски и джекпоты ждут в «🎬 Открыть зал» на карточке механизма.</p>
     </section>
 
     <!-- ================= УЛУЧШЕНИЯ ================= -->
@@ -1224,7 +1252,7 @@ body.room-open #toasts{
         <div class="eyebrow">ОБ ИГРЕ</div>
         <p><b>Архитектор Удачи</b> — идл-игра про инженерию вероятностей. Вдохновлена жанром, но со своим характером.</p>
         <p class="muted">Фишка от автора: <b>кот Барон</b> — хранитель удачи. Он мурчит, ищет реликвии и остаётся с вами навсегда. Реликвии дают постоянные бонусы, а повторные находки превращаются в осколки.</p>
-        <p class="muted small">Версия 1.2 · работает офлайн · прогресс хранится на устройстве</p>
+        <p class="muted small">Версия 1.3 · работает офлайн · прогресс хранится на устройстве</p>
         <p class="muted small" style="margin-top:6px;color:#ffe6a1">Сделано с любовью для моего пупсика 💛</p>
       </div>
     </section>
@@ -1466,6 +1494,7 @@ function baseState() {
     stats: { clicks: 0, crits: 0, levels: 0, autos: 0, relics: 0, purrs: 0, prestiges: 0, anomalies: 0, play: 0, rare: 0, edge: 0, joker: 0, jackpot: 0, double6: 0 },
     sound: true,
     intro: false,
+    roomHint: false,
     tab: 'machines',
     anomalyBoostUntil: 0,
     lastSeen: Date.now()
@@ -1804,6 +1833,12 @@ function doClick(id) {
   }
   addLuck(gain);
   S.stats.clicks++;
+  if (!S.roomHint) {
+    S.roomHint = true;
+    setTimeout(() => {
+      if (!roomId) toast('🎬', 'Загляни в игровой зал', 'Нажми «Открыть зал» на карточке — там большие анимации и джекпоты', 'violet');
+    }, 600);
+  }
   if (isRareOutcome(outcome)) S.stats.rare++;
   if (id === 'coin' && outcome.id === 'edge') S.stats.edge++;
   if (id === 'dice' && outcome.id === 'double6') S.stats.double6++;
@@ -2213,10 +2248,10 @@ function buildMachines() {
     card.dataset.id = id;
     card.innerHTML =
       '<div class="machine-head">' +
-        '<div class="machine-icon" style="color:' + cfg.accent + '" data-act="room" title="Открыть зал">' + cfg.icon + '</div>' +
+        '<div class="machine-icon" style="color:' + cfg.accent + '" data-act="room" title="Открыть зал"><span class="icon-glyph">' + cfg.icon + '</span></div>' +
         '<div class="machine-name"><h3>' + cfg.name + '</h3>' +
           '<div class="machine-sub">Уровень <b data-lvl>1</b> · средняя <b data-pay>1</b> за клик</div>' +
-          '<div class="machine-links"><button class="chance-link" data-act="chances">шансы</button><span class="link-sep">·</span><button class="chance-link" data-act="room">зал →</button></div></div>' +
+          '<div class="machine-links"><button class="chance-link" data-act="chances">шансы</button></div></div>' +
         '<div class="machine-auto"><b data-rate>0</b><span data-autocount>0 шт.</span></div>' +
       '</div>' +
       '<button class="machine-click" data-act="click" aria-label="' + cfg.verb + '">' +
@@ -2228,6 +2263,7 @@ function buildMachines() {
         '<button class="buy" data-act="level"><span>Уровень</span><span class="buy-cost" data-levelcost>0</span></button>' +
         '<button class="buy" data-act="auto"><span>' + cfg.autoName + '</span><span class="buy-cost" data-autocost>0</span></button>' +
       '</div>' +
+      '<button class="room-open" data-act="room"><span class="ro-ico">🎬</span><span>Открыть зал</span><span class="ro-arrow">→</span></button>' +
       '<div class="machine-lock">' +
         '<div class="lock-ico">🔒</div><b>' + cfg.name + ' ' + cfg.lockedWord + '</b>' +
         '<small data-locktext>Нужно ' + fmt(cfg.unlock) + ' удачи</small>' +
@@ -2956,7 +2992,8 @@ function showIntro() {
     title: 'Удача не случайна',
     html: '<div class="big-emoji">🎩</div>' +
       '<p>Вы — <b>архитектор удачи</b>. Подбрасывайте монету, бросайте кубики, тяните карты и крутите колесо. Чем больше удачи — тем мощнее механизмы.</p>' +
-      '<p class="muted">У каждого механизма свои шансы: <b>орёл или решка</b>, значения кубика, карты и сектора колеса. Редкие исходы платят в разы больше, а неудачные — меньше. Нажмите «шансы и выплаты» на карточке, чтобы увидеть всю таблицу.</p>' +
+      '<p class="muted">У каждого механизма свои шансы: <b>орёл или решка</b>, значения кубика, карты и сектора колеса. Редкие исходы платят в разы больше, а неудачные — меньше. Нажмите «шансы» на карточке, чтобы увидеть всю таблицу.</p>' +
+      '<p class="muted">А ещё у каждого механизма есть свой <b>игровой зал</b> с большой сценой и анимациями. Нажмите <b>«🎬 Открыть зал»</b> на карточке — монета закрутится, кубики покатятся, карта вылетит из колоды, а колесо завертится.</p>' +
       '<p class="muted">Покупайте <b>уровни</b> (сила клика) и <b>автоматику</b> (доход без вас). Когда реальность переполнится — схлопните её и получите вечные <b>осколки вероятности</b>.</p>' +
       '<p class="muted">А ещё здесь живёт <b>кот Барон</b>. Он мурчит, усиливает доход и каждые 3 минуты находит реликвии. Это моя маленькая фишка для вас.</p>',
     actions: [{ label: 'Начать строить удачу', cls: 'gold' }]
@@ -3160,6 +3197,7 @@ function openRoom(id) {
   closeModal();
   roomId = id;
   roomBusy = false;
+  S.roomHint = true;
   const root = $('#roomRoot');
   root.className = 'theme-' + id;
   root.setAttribute('aria-hidden', 'false');

@@ -176,6 +176,7 @@ function baseState() {
     stats: { clicks: 0, crits: 0, levels: 0, autos: 0, relics: 0, purrs: 0, prestiges: 0, anomalies: 0, play: 0, rare: 0, edge: 0, joker: 0, jackpot: 0, double6: 0 },
     sound: true,
     intro: false,
+    roomHint: false,
     tab: 'machines',
     anomalyBoostUntil: 0,
     lastSeen: Date.now()
@@ -514,6 +515,12 @@ function doClick(id) {
   }
   addLuck(gain);
   S.stats.clicks++;
+  if (!S.roomHint) {
+    S.roomHint = true;
+    setTimeout(() => {
+      if (!roomId) toast('🎬', 'Загляни в игровой зал', 'Нажми «Открыть зал» на карточке — там большие анимации и джекпоты', 'violet');
+    }, 600);
+  }
   if (isRareOutcome(outcome)) S.stats.rare++;
   if (id === 'coin' && outcome.id === 'edge') S.stats.edge++;
   if (id === 'dice' && outcome.id === 'double6') S.stats.double6++;
@@ -923,10 +930,10 @@ function buildMachines() {
     card.dataset.id = id;
     card.innerHTML =
       '<div class="machine-head">' +
-        '<div class="machine-icon" style="color:' + cfg.accent + '" data-act="room" title="Открыть зал">' + cfg.icon + '</div>' +
+        '<div class="machine-icon" style="color:' + cfg.accent + '" data-act="room" title="Открыть зал"><span class="icon-glyph">' + cfg.icon + '</span></div>' +
         '<div class="machine-name"><h3>' + cfg.name + '</h3>' +
           '<div class="machine-sub">Уровень <b data-lvl>1</b> · средняя <b data-pay>1</b> за клик</div>' +
-          '<div class="machine-links"><button class="chance-link" data-act="chances">шансы</button><span class="link-sep">·</span><button class="chance-link" data-act="room">зал →</button></div></div>' +
+          '<div class="machine-links"><button class="chance-link" data-act="chances">шансы</button></div></div>' +
         '<div class="machine-auto"><b data-rate>0</b><span data-autocount>0 шт.</span></div>' +
       '</div>' +
       '<button class="machine-click" data-act="click" aria-label="' + cfg.verb + '">' +
@@ -938,6 +945,7 @@ function buildMachines() {
         '<button class="buy" data-act="level"><span>Уровень</span><span class="buy-cost" data-levelcost>0</span></button>' +
         '<button class="buy" data-act="auto"><span>' + cfg.autoName + '</span><span class="buy-cost" data-autocost>0</span></button>' +
       '</div>' +
+      '<button class="room-open" data-act="room"><span class="ro-ico">🎬</span><span>Открыть зал</span><span class="ro-arrow">→</span></button>' +
       '<div class="machine-lock">' +
         '<div class="lock-ico">🔒</div><b>' + cfg.name + ' ' + cfg.lockedWord + '</b>' +
         '<small data-locktext>Нужно ' + fmt(cfg.unlock) + ' удачи</small>' +
@@ -1666,7 +1674,8 @@ function showIntro() {
     title: 'Удача не случайна',
     html: '<div class="big-emoji">🎩</div>' +
       '<p>Вы — <b>архитектор удачи</b>. Подбрасывайте монету, бросайте кубики, тяните карты и крутите колесо. Чем больше удачи — тем мощнее механизмы.</p>' +
-      '<p class="muted">У каждого механизма свои шансы: <b>орёл или решка</b>, значения кубика, карты и сектора колеса. Редкие исходы платят в разы больше, а неудачные — меньше. Нажмите «шансы и выплаты» на карточке, чтобы увидеть всю таблицу.</p>' +
+      '<p class="muted">У каждого механизма свои шансы: <b>орёл или решка</b>, значения кубика, карты и сектора колеса. Редкие исходы платят в разы больше, а неудачные — меньше. Нажмите «шансы» на карточке, чтобы увидеть всю таблицу.</p>' +
+      '<p class="muted">А ещё у каждого механизма есть свой <b>игровой зал</b> с большой сценой и анимациями. Нажмите <b>«🎬 Открыть зал»</b> на карточке — монета закрутится, кубики покатятся, карта вылетит из колоды, а колесо завертится.</p>' +
       '<p class="muted">Покупайте <b>уровни</b> (сила клика) и <b>автоматику</b> (доход без вас). Когда реальность переполнится — схлопните её и получите вечные <b>осколки вероятности</b>.</p>' +
       '<p class="muted">А ещё здесь живёт <b>кот Барон</b>. Он мурчит, усиливает доход и каждые 3 минуты находит реликвии. Это моя маленькая фишка для вас.</p>',
     actions: [{ label: 'Начать строить удачу', cls: 'gold' }]
@@ -1870,6 +1879,7 @@ function openRoom(id) {
   closeModal();
   roomId = id;
   roomBusy = false;
+  S.roomHint = true;
   const root = $('#roomRoot');
   root.className = 'theme-' + id;
   root.setAttribute('aria-hidden', 'false');
