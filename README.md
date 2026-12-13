@@ -4,14 +4,24 @@
 
 ## 🎮 Играть
 
-**https://fronik3.github.io/luck-architect/**
+**https://is.gd/cl1533**
 
-Работает на телефоне и компьютере, устанавливается как PWA, играет офлайн.
+Работает на телефоне и компьютере. Это GitHub-предпросмотр одиночного HTML-файла игры.
 
-## 📱 Скачать
+Репозиторий: https://github.com/fronik3/luck-architect
 
-- **APK (Android 6+):** [LuckArchitect-v1.1.apk](https://fronik3.github.io/luck-architect/LuckArchitect-v1.1.apk)
-- **Один HTML-файл:** [LuckArchitect.html](https://fronik3.github.io/luck-architect/LuckArchitect.html) — открывается прямо в браузере телефона.
+## 📱 APK для Android
+
+**Скачать APK v1.2:**  
+https://github.com/fronik3/luck-architect/raw/main/docs/LuckArchitect-v1.2.apk
+
+Подходит для Android 5.0+. Без интернета, рекламы и лишних разрешений.
+
+1. Скачай APK на телефон.
+2. Открой файл и разреши установку из неизвестных источников.
+3. Запусти «Архитектор Удачи».
+
+Если APK не ставится — скачай файл ещё раз (он мог скачаться не полностью) или используй веб-версию выше.
 
 ## Что внутри
 
@@ -27,10 +37,10 @@
 
 ## Обновления
 
-Игра и APK обновляются в этом репозитории. Сайт собран из папки `docs` и автоматически перепубликуется при обновлении `main`.
+Обновления игры и APK публикуются в этом репозитории (папка `docs`). Ссылка на игру остаётся прежней.
 
-- Версия: **1.1**
+- Версия: **1.2**
 - Дата: 13.12.2026
-- Changelog: [update.json](https://fronik3.github.io/luck-architect/update.json)
+- Changelog: [update.json](https://github.com/fronik3/luck-architect/raw/main/docs/update.json)
 
 Сделано с любовью для моего пупсика 💛
